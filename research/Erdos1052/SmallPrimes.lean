@@ -637,6 +637,137 @@ theorem source_once {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
 
 end SeventeenSource
 
+/-! Small compulsory suppliers of 3 for unitary perfect numbers with repeated odd prime 17.
+Uses the path and leaf bounds in the published ancestor reductions. -/
+namespace SeventeenSmall
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts kernel_balance_one
+  master_gen mersenne_bound two_pow_of_no_odd_prime B_anti one_add_le_B)
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (simple_of_unique_repeated)
+open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1
+  (nx7 nx13_103 nx31 nx61 far_step kk_le table_close zleaves_two)
+
+private def weight (p : ℕ) : ℚ :=
+  if p = 3 then 4/3 * (24/23 * (138/136))
+  else if p = 7 then 64/51
+  else if p = 13 then 14/13 * (104/102)
+  else if p = 23 then 24/23 * (138/136)
+  else if p = 31 then 32/31 * (62/61 * (488/486))
+  else if p = 61 then 62/61 * (488/486)
+  else ((p:ℚ)+1)/((p:ℚ)-1)
+
+private lemma weight_bounds {p : ℕ} (hp : p.Prime) :
+    1 + 1 / (p:ℚ) ≤ weight p ∧ weight p ≤ ((p:ℚ)+1)/((p:ℚ)-1) := by
+  unfold weight
+  split_ifs with h3 h7 h13 h23 h31 h61
+  all_goals first | subst p; norm_num | exact ⟨one_add_le_B hp.two_le,le_rfl⟩
+
+private lemma min_parent23 {p : ℕ} (hp : p.Prime) (hd : 23 ∣ p+1) : 137 ≤ p := by
+  by_contra! h
+  obtain ⟨k,hk⟩ := hd
+  have hk6 : k ≤ 5 := by omega
+  have he : p = 23*k-1 := by omega
+  subst p
+  interval_cases k <;> norm_num at hp
+
+private lemma compulsory {a e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
+    (hzP : 17 ∉ P) (ha : 10 ≤ a) (he : 4 ≤ e)
+    (E : (2^a+1)*(1+17^e)*∏ p ∈ P,(p+1) = 2^(a+1)*17^e*∏ p ∈ P,p) :
+    5 ∈ P ∨ 11 ∈ P := by
+  classical
+  by_contra! habs
+  obtain ⟨h5,h11⟩ := habs
+  have hz : Nat.Prime 17 := by norm_num
+  have hK : ∀ c : ℕ, c.Prime → c ∣ 17^e → c ∈ ({17} : Finset ℕ) := fun c hc hd =>
+    Finset.mem_singleton.mpr ((Nat.prime_dvd_prime_iff_eq hc hz).mp (hc.dvd_of_dvd_pow hd))
+  obtain ⟨F1, -, -, -, -, F6, -, -⟩ := facts hP hK E
+  have h29 : 29 ∉ P := fun hh => h5 (F1 5 (by norm_num) (by norm_num) (by simp) 29 hh (by decide))
+  have h4 : ∀ p ∈ P, ∀ c ∈ P, c ∣ p+1 →
+      (∀ d, d.Prime → d ≠ 2 → d ∉ ({17} : Finset ℕ) → d ∣ p+1 → c ≤ d) →
+      weight c ≠ ((c:ℚ)+1)/((c:ℚ)-1) → (1+1/(c:ℚ))*weight p ≤ weight c := by
+    intro p hp c _ hd hmin hne
+    have hpp := (hP p hp).1
+    have h2 := (hP p hp).2
+    have hw := (weight_bounds hpp).2
+    by_cases h : c=3
+    · subst c
+      by_cases h23 : p=23
+      · subst p; norm_num [weight]
+      have h41 : 41 ≤ p := by
+        by_contra! hlt
+        have check : ∀ x : Fin 41, x.val.Prime → 3 ∣ x.val+1 →
+          x.val ∈ ({2,5,11,17,23,29}: Finset ℕ) := by decide
+        have hh := check ⟨p,hlt⟩ hpp hd
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hh
+        rcases hh with rfl | rfl | rfl | rfl | rfl | rfl <;> contradiction
+      exact far_step (c:=3) (N:=41) (by norm_num) h41 hw (by norm_num [weight])
+    by_cases h7 : c=7
+    · subst c
+      rcases nx7 (z:=17) (by decide) hpp hd (F6 7 (by norm_num) (by norm_num) (by simp) p hp) hmin with rfl | hfar
+      · norm_num [weight]
+      · exact far_step (c:=7) (N:=181) (by decide) hfar hw (by norm_num [weight])
+    by_cases h13 : c=13
+    · subst c
+      exact far_step (c:=13) (N:=103) (by decide) (nx13_103 hpp hd) hw (by norm_num [weight])
+    by_cases h23 : c=23
+    · subst c
+      exact far_step (c:=23) (N:=137) (by decide) (min_parent23 hpp hd) hw (by norm_num [weight])
+    by_cases h31 : c=31
+    · subst c
+      rcases nx31 (z:=17) (by decide) hpp hd hmin with rfl | hfar
+      · norm_num [weight]
+      · exact far_step (c:=31) (N:=991) (by decide) hfar hw (by norm_num [weight])
+    by_cases h61 : c=61
+    · subst c
+      exact far_step (c:=61) (N:=487) (by decide) (nx61 hpp hd) hw (by norm_num [weight])
+    exact False.elim (hne (by simp [weight,h,h7,h13,h23,h31,h61]))
+  obtain ⟨L,hLP,hL,hm⟩ := master_gen hP hK (by positivity) E weight
+    (fun p hp => weight_bounds (hP p hp).1) h4
+  have hpr (x) (hx : x ∈ L) := (hP x (hLP hx)).1
+  have hwp (x) (hx : x ∈ L) : 0 < weight x :=
+    lt_of_lt_of_le (by positivity) (weight_bounds (hpr x hx)).1
+  have hM : ∏ x ∈ L.filter (fun x => ¬17 ∣ x+1), weight x ≤
+      (weight 3 * weight 7 * weight 31 * weight 127) * (2048/2047) := by
+    apply mersenne_bound
+    · exact fun x hx => hpr x (Finset.mem_filter.mp hx).1
+    · intro x hx
+      obtain ⟨hxL,hx17⟩ := Finset.mem_filter.mp hx
+      apply two_pow_of_no_odd_prime
+      exact fun c hc h2 hd => hx17 ((Finset.mem_singleton.mp (hL x hxL c hc h2 hd)) ▸ hd)
+    · intro x hx
+      have hxL := (Finset.mem_filter.mp hx).1
+      exact ⟨hwp x hxL,(weight_bounds (hpr x hxL)).2⟩
+    · norm_num [weight]
+  have hZ := zleaves_two (z:=17) (s:=5) (q0:=67) (q1:=271) hz (by decide) (by decide) (by decide)
+    (fun k hk1 hk5 hkp => by interval_cases k <;> norm_num at *) (L:=L)
+    (fun x hx => hP x (hLP hx)) (fun x hx c hc h2 hd => Finset.mem_singleton.mp (hL x hx c hc h2 hd))
+  have hpart : ∏ x ∈ L.filter (fun x => 17 ∣ x+1), weight x ≤
+      ∏ x ∈ L.filter (fun x => 17 ∣ x+1), (((x:ℚ)+1)/((x:ℚ)-1)) :=
+    Finset.prod_le_prod (fun x hx => (hwp x (Finset.mem_filter.mp hx).1).le)
+      (fun x hx => (weight_bounds (hpr x (Finset.mem_filter.mp hx).1)).2)
+  rw [← Finset.prod_filter_mul_prod_filter_not L (fun x => 17 ∣ x+1) weight, mul_comm _ (∏ x ∈ _, weight x)] at hm
+  have hco := mul_le_mul hM hpart (Finset.prod_nonneg (fun x hx => (hwp x (Finset.mem_filter.mp hx).1).le))
+    (by norm_num [weight] : 0 ≤ weight 3*weight 7*weight 31*weight 127*(2048/2047))
+  have hmain := hm.trans (mul_le_mul_of_nonneg_left hco (by positivity))
+  apply table_close ha hmain (by positivity) (kk_le (z:=17) (a:=17) (b:=4) (by decide) (by decide) he)
+    (by norm_num [weight]) (le_trans (Finset.prod_nonneg (fun x hx => (hwp x (Finset.mem_filter.mp hx).1).le)) hpart) hZ
+  norm_num [weight]
+
+theorem five_or_eleven {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+    (hsing : ∀ p, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p=17)
+    (hm : 10 ≤ padicValNat 2 n) (he : 4 ≤ n.factorization 17) : 5 ∣ n ∨ 11 ∣ n := by
+  classical
+  obtain ⟨hzn,hs⟩ := simple_of_unique_repeated h.2.ne' hsing
+  have hz : Nat.Prime 17 := by norm_num
+  have hpf := Nat.mem_primeFactors.mpr ⟨hz,hzn,h.2.ne'⟩
+  obtain ⟨hP,E⟩ := kernel_balance_one h hpf (by decide) hs
+  rw [Nat.factorization_def n Nat.prime_two] at E
+  have hnon : 17 ∉ (n.primeFactors.erase 2).filter (fun r => ¬ r ∈ ({17}: Finset ℕ)) := by simp
+  rcases compulsory hP hnon hm he E with hh | hh
+  · exact Or.inl (Nat.dvd_of_mem_primeFactors (Finset.mem_of_mem_erase (Finset.mem_filter.mp hh).1))
+  · exact Or.inr (Nat.dvd_of_mem_primeFactors (Finset.mem_of_mem_erase (Finset.mem_filter.mp hh).1))
+
+end SeventeenSmall
+
 #print axioms ForcedSeven.seven_dvd
 #print axioms ForcedSeven.seven_supplier
 #print axioms CoreExponent.seven_mul_le
@@ -645,3 +776,4 @@ end SeventeenSource
 #print axioms ExactCore.base_cases
 #print axioms SeventeenSource.no_three_or_seventeen
 #print axioms SeventeenSource.source_once
+#print axioms SeventeenSmall.five_or_eleven

@@ -16,6 +16,8 @@ The file SmallPrimes.lean imports the parent reduction of the small-prime step o
 
 * SeventeenSource.no_three_or_seventeen and SeventeenSource.source_once cover the exceptional z=17 class a≡4 mod 8. Neither 3 nor 17 divides a, and 2^a+1 supplies exactly one power of 17.
 
+* SeventeenSmall.five_or_eleven proves that if 17 is the sole repeated odd prime, a≥10 and e≥4, at least one of 5 and 11 divides n. Both would contribute 3 from their numerators, contradicting simplicity of 3.
+
 ## Exact finite certificate
 
 For a ≡ 2 mod 4 and 32 | e the program check_frontier.py proves that **241 divides n if z = 11**, and **13 divides n if z = 17**. Run it with Python 3.9 or later. Its output is independent of the Lean file. Both results restrict the possible configurations; the uniform bound on a remains open.
